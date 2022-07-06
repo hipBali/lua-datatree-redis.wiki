@@ -298,6 +298,7 @@ The result will match the original sql query result
 package.path = "../?.lua;" .. package.path
 local redc = require "api.core.redis_client_cli"
 local dtc = require "api.core.dtcoll"
+local dtu = require "api.core.dtcommon"
 local dt_red = require "api.core.dtree_redis"
 local json = require "api.core.json"
 
@@ -316,15 +317,7 @@ local res = dt:select{object="STAFF", as="staff_list", fields={"staff_id","first
 					s.name = s.first_name.." "..s.last_name
 					s["zip code"] = s.postal_code
 					s.SID = s.store_id
-					------------------
-					s.address_id = nil
-					s.city_id = nil
-					s.country_id = nil
-					s.staff_id = nil
-					s.store_id = nil
-					s.first_name = nil
-					s.last_name = nil
-					s.postal_code = nil
+					dtu.exclude(s,{"address_id","city_id","country_id","staff_id","store_id","first_name","last_name","postal_code"})
 				end
 			)
 		end
