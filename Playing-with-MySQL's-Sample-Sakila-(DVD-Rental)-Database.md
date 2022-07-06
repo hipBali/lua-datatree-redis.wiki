@@ -292,3 +292,43 @@ The result will match the original sql query result
    }
 ]
 ~~~
+
+## Source code for tis chapter
+~~~
+package.path = "../?.lua;" .. package.path
+local redc = require "api.core.redis_client_cli"
+local dtc = require "api.core.dtcoll"
+local dt_red = require "api.core.dtree_redis"
+local json = require "api.core.json"
+
+local red = redc.connect()
+local dt = dt_red.new('SAKILA',red)
+
+local res = dt:select{object="STAFF", as="staff_list", fields={"staff_id","first_name","last_name","store_id","address_id"}}
+	: join{object="ADDRESS", fields={"address","postal_code","phone","city_id"}, merge=true}
+	: join{object="CITY", fields={"city","country_id"}, merge = true}
+	: join{object="COUNTRY", fields={"country"}, merge = true}
+	: func{
+		function(t) 
+			t:each(
+				function(s)
+					s.ID = s.staff_id
+					s.name = s.first_name.." "..s.last_name
+					s["zip code"] = s.postal_code
+					s.SID = s.store_id
+					------------------
+					s.address_id = nil
+					s.city_id = nil
+					s.country_id = nil
+					s.staff_id = nil
+					s.store_id = nil
+					s.first_name = nil
+					s.last_name = nil
+					s.postal_code = nil
+				end
+			)
+		end
+	}
+	
+print(json.encode(res:content()))
+~~~
