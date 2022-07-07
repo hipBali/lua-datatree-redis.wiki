@@ -317,7 +317,9 @@ All solutions will produce the same result, which matches the original sql query
 ]
 ~~~
 
-But the simpliest solution is the 'lazy' version... :)
+### Solution #3
+
+But the simpliest version is the 'lazy' way ... 
 ~~~
 local res = dt:select{object="STAFF", as="staff_list"}
   : join{object="ADDRESS", merge=true}
