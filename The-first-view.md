@@ -1,8 +1,8 @@
-## Recreating built-in views in Sakila database
+# Recreating built-in views in Sakila database
 
 [The views](https://www3.ntu.edu.sg/home/ehchua/programming/sql/SampleDatabases.html#zz-2.2)
 
-### View "staff_list"
+## View "staff_list"
 ~~~
 CREATE VIEW staff_list
 AS
