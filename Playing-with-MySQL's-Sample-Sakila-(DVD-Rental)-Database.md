@@ -61,12 +61,6 @@ STAFF - 2
 STORE - 2
 ~~~
 
-Sakila now is ready to playing with it ...
-
-## Trying to recreate built-in views in Sakila database
-
-[The views](https://www3.ntu.edu.sg/home/ehchua/programming/sql/SampleDatabases.html#zz-2.2)
-
 ### Creating playground for Sakila db.
 ~~~
 cd lua-datatree-redis/cli
@@ -90,3 +84,5 @@ print(json.encode(res:content()))
 ~~~
 
 **tipp:** save this code as skeleton of your scripts
+
+Sakila now is ready to playing with it ...
