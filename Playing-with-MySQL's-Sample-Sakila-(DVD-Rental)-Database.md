@@ -250,6 +250,7 @@ The result is close to the final
 ## Finalizing the result
 
 ### Solution #1
+Remove unneccessary fields manually
 ~~~
 : func{
   function(t) 
@@ -275,6 +276,7 @@ The result is close to the final
 ~~~
 
 ### Solution #2
+Remove unneccessary fields using dtcommon.exclude funtion
 ~~~
 : func{
   function(t) 
@@ -284,7 +286,7 @@ The result is close to the final
 	s.name = s.first_name.." "..s.last_name
 	s["zip code"] = s.postal_code
 	s.SID = s.store_id
-	**dtu.exclude(s,{"address_id","city_id","country_id","staff_id","store_id","first_name","last_name","postal_code"})**
+	dtu.exclude(s,{"address_id","city_id","country_id","staff_id","store_id","first_name","last_name","postal_code"})
       end
     )
   end
