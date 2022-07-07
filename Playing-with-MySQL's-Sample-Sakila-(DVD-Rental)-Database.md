@@ -78,10 +78,15 @@ The following modules will be needed for our tests.
 package.path = "../?.lua;" .. package.path
 local redc = require "api.core.redis_client_cli"
 local dtc = require "api.core.dtcoll"
+local dtu = require "api.core.dtcommon"
 local dt_red = require "api.core.dtree_redis"
 local json = require "api.core.json"
 local red = redc.connect()
 local dt = dt_red.new('SAKILA',red)
+
+local res = ...
+
+print(json.encode(res:content()))
 ~~~
 
 **tipp:** save this code as skeleton of your scripts
@@ -242,7 +247,9 @@ The result is close to the final
 }
 ~~~
 
-Finally remove unneccesary fields
+## Finalizing the result
+
+### Solution #1
 ~~~
 : func{
   function(t) 
@@ -267,7 +274,24 @@ Finally remove unneccesary fields
 }
 ~~~
 
-The result will match the original sql query result
+### Solution #2
+~~~
+: func{
+  function(t) 
+    t:each(
+      function(s)
+	s.ID = s.staff_id
+	s.name = s.first_name.." "..s.last_name
+	s["zip code"] = s.postal_code
+	s.SID = s.store_id
+	**dtu.exclude(s,{"address_id","city_id","country_id","staff_id","store_id","first_name","last_name","postal_code"})**
+      end
+    )
+  end
+}
+~~~
+
+All solutions will produce the same result, which matches the original sql query result
 ~~~
 [
    {
@@ -293,35 +317,19 @@ The result will match the original sql query result
 ]
 ~~~
 
-## Source code for tis chapter
+But the simpliest solution is the 'lazy' version... :)
 ~~~
-package.path = "../?.lua;" .. package.path
-local redc = require "api.core.redis_client_cli"
-local dtc = require "api.core.dtcoll"
-local dtu = require "api.core.dtcommon"
-local dt_red = require "api.core.dtree_redis"
-local json = require "api.core.json"
-
-local red = redc.connect()
-local dt = dt_red.new('SAKILA',red)
-
-local res = dt:select{object="STAFF", as="staff_list", fields={"staff_id","first_name","last_name","store_id","address_id"}}
-	: join{object="ADDRESS", fields={"address","postal_code","phone","city_id"}, merge=true}
-	: join{object="CITY", fields={"city","country_id"}, merge = true}
-	: join{object="COUNTRY", fields={"country"}, merge = true}
-	: func{
-		function(t) 
-			t:each(
-				function(s)
-					s.ID = s.staff_id
-					s.name = s.first_name.." "..s.last_name
-					s["zip code"] = s.postal_code
-					s.SID = s.store_id
-					dtu.exclude(s,{"address_id","city_id","country_id","staff_id","store_id","first_name","last_name","postal_code"})
-				end
-			)
-		end
-	}
-	
-print(json.encode(res:content()))
+local res = dt:select{object="STAFF", as="staff_list"}
+  : join{object="ADDRESS", merge=true}
+  : join{object="CITY", merge = true}
+  : join{object="COUNTRY", merge = true}
+  : func{ function(t) 
+    t:each( function(s)
+      s.ID = s.staff_id
+      s.name = s.first_name.." "..s.last_name
+      s["zip code"] = s.postal_code
+      s.SID = s.store_id
+      dtu.include(s,{"ID","name","zip code","address","city","phone","country","SID"})
+    end)
+end}
 ~~~
